@@ -1,0 +1,16 @@
+{
+  "firestore": {
+    "database": "ai-studio-android-atelier-e425b678-7a30-40a3-8ffa-485ad119ed62",
+    "rules": "firestore.rules"
+  },
+  "emulators": {
+    "firestore": {
+      "host": "127.0.0.1",
+      "port": 8085
+    },
+    "auth": {
+      "host": "127.0.0.1",
+      "port": 9099
+    }
+  }
+}

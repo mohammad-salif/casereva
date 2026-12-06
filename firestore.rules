@@ -1,0 +1,154 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function validStr(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function validIntRange(val, minVal, maxVal) {
+      return val is int && val >= minVal && val <= maxVal;
+    }
+
+    // 1. User root profile & private subcollections
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId)
+        && request.resource.data.uid == userId
+        && validStr(request.resource.data.displayName, 1, 80)
+        && validStr(request.resource.data.inviteCode, 6, 12)
+        && validIntRange(request.resource.data.xp, 0, 1000000)
+        && validIntRange(request.resource.data.level, 1, 5);
+      allow update: if isOwner(userId)
+        && request.resource.data.uid == resource.data.uid
+        && validStr(request.resource.data.displayName, 1, 80)
+        && validStr(request.resource.data.inviteCode, 6, 12)
+        && validIntRange(request.resource.data.xp, 0, 1000000)
+        && validIntRange(request.resource.data.level, 1, 5);
+      allow delete: if isOwner(userId);
+
+      match /cardProgress/{cardId} {
+        allow read: if isOwner(userId);
+        allow write: if isOwner(userId)
+          && validStr(request.resource.data.cardId, 1, 40)
+          && validIntRange(request.resource.data.deckId, 1, 7)
+          && validIntRange(request.resource.data.cardNumber, 1, 20)
+          && request.resource.data.status in ['LOCKED', 'AVAILABLE', 'IN_PROGRESS', 'NEEDS_IMPROVEMENT', 'UNABLE_TO_ASSESS', 'APPROVED'];
+      }
+
+      match /compositionLogs/{dateKey} {
+        allow read: if isOwner(userId);
+        allow write: if isOwner(userId)
+          && validStr(request.resource.data.dateKey, 8, 20)
+          && validStr(request.resource.data.artistName, 1, 120)
+          && request.resource.data.status in ['BLOOMED', 'RESTED_OPENED']
+          && validIntRange(request.resource.data.durationSeconds, 0, 7200);
+      }
+
+      match /studioProgress/{studioId} {
+        allow read: if isOwner(userId);
+        allow write: if isOwner(userId)
+          && validIntRange(request.resource.data.studioId, 1, 10)
+          && request.resource.data.status in ['LOCKED', 'AVAILABLE', 'IN_PROGRESS', 'COMPLETED'];
+      }
+
+      match /expeditionProgress/{expeditionId} {
+        allow read: if isOwner(userId);
+        allow write: if isOwner(userId)
+          && validIntRange(request.resource.data.expeditionId, 1, 8)
+          && request.resource.data.status in ['LOCKED', 'AVAILABLE', 'IN_PROGRESS', 'COMPLETED'];
+      }
+
+      match /books/{bookId} {
+        allow read: if isOwner(userId);
+        allow write: if isOwner(userId)
+          && validStr(request.resource.data.title, 1, 200)
+          && validStr(request.resource.data.author, 1, 150)
+          && validIntRange(request.resource.data.progressPercent, 0, 100);
+      }
+
+      match /savedInfluences/{influenceId} {
+        allow read: if isOwner(userId);
+        allow write: if isOwner(userId)
+          && validStr(request.resource.data.influenceId, 1, 80)
+          && validStr(request.resource.data.name, 1, 120);
+      }
+
+      match /friends/{friendUid} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId)
+          && request.resource.data.friendUid == friendUid
+          && validStr(request.resource.data.displayName, 1, 80);
+        allow delete: if isOwner(userId);
+      }
+    }
+
+    // 2. Exact-code invite lookup (list strictly forbidden so no public user discovery exists)
+    match /inviteDirectory/{inviteCode} {
+      allow get: if isSignedIn();
+      allow list: if false;
+      allow create, update: if isSignedIn()
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.inviteCode == inviteCode
+        && validStr(request.resource.data.displayName, 1, 80);
+      allow delete: if isSignedIn() && resource.data.ownerUid == request.auth.uid;
+    }
+
+    // 3. Two-party private friend requests (requires recipient confirmation)
+    match /friendRequests/{requestId} {
+      allow read: if isSignedIn() && request.auth.uid in resource.data.memberUids;
+      allow create: if isSignedIn()
+        && request.resource.data.fromUid == request.auth.uid
+        && request.resource.data.toUid != request.auth.uid
+        && request.resource.data.memberUids.size() == 2
+        && request.resource.data.fromUid in request.resource.data.memberUids
+        && request.resource.data.toUid in request.resource.data.memberUids
+        && request.resource.data.status == 'PENDING';
+      allow update: if isSignedIn()
+        && request.auth.uid in resource.data.memberUids
+        && request.resource.data.fromUid == resource.data.fromUid
+        && request.resource.data.toUid == resource.data.toUid
+        && request.resource.data.memberUids == resource.data.memberUids
+        && request.resource.data.status in ['PENDING', 'ACCEPTED', 'DECLINED', 'REMOVED']
+        && (
+          // Recipient can accept or decline
+          (request.auth.uid == resource.data.toUid) ||
+          // Sender can mark removed/cancel
+          (request.auth.uid == resource.data.fromUid && request.resource.data.status == 'REMOVED')
+        );
+      allow delete: if isSignedIn() && request.auth.uid in resource.data.memberUids;
+    }
+
+    // 4. Privacy-safe friend leaderboard & partner progress summary
+    match /sharedSummaries/{userId} {
+      allow get: if isOwner(userId) || (isSignedIn() && request.auth.uid in resource.data.friendUids);
+      allow list: if isSignedIn() && request.auth.uid in resource.data.friendUids;
+      allow create, update: if isOwner(userId)
+        && request.resource.data.uid == userId
+        && request.resource.data.friendUids is list
+        && validStr(request.resource.data.displayName, 1, 80)
+        && validIntRange(request.resource.data.xp, 0, 1000000);
+      allow delete: if isOwner(userId);
+    }
+
+    // 5. Accountability partner nudges
+    match /partnerNudges/{nudgeId} {
+      allow read: if isSignedIn() && request.auth.uid in resource.data.memberUids;
+      allow create: if isSignedIn()
+        && request.resource.data.fromUid == request.auth.uid
+        && request.resource.data.toUid != request.auth.uid
+        && request.resource.data.memberUids.size() == 2
+        && request.resource.data.fromUid in request.resource.data.memberUids
+        && request.resource.data.toUid in request.resource.data.memberUids
+        && validStr(request.resource.data.message, 1, 240);
+      allow delete: if isSignedIn() && request.auth.uid in resource.data.memberUids;
+    }
+  }
+}

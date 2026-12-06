@@ -1,0 +1,8 @@
+{
+  "name": "Remix Atelier",
+  "description": "Personal architectural growth studio with deliberate-practice design decks, daily 15-minute composition rituals, AI submission review, and private peer accountability.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

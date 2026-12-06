@@ -1,0 +1,219 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private architect profile, progression, bouquet summary, and personal settings",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "displayName": { "type": "string" },
+        "photoUrl": { "type": "string" },
+        "inviteCode": { "type": "string" },
+        "xp": { "type": "integer" },
+        "level": { "type": "integer" },
+        "currentStreak": { "type": "integer" },
+        "longestStreak": { "type": "integer" },
+        "bloomedFlowers": { "type": "integer" },
+        "restingBuds": { "type": "integer" },
+        "unlockedExpeditionCount": { "type": "integer" },
+        "activePartnerUid": { "type": "string" },
+        "requireFriendProgressionGate": { "type": "boolean" },
+        "friendGateMode": { "type": "string" },
+        "dailyUnlockRule": { "type": "string" },
+        "lastDailyUnlockDate": { "type": "string" },
+        "lastCompositionDate": { "type": "string" },
+        "hasCompletedOnboarding": { "type": "boolean" },
+        "selectedDeckId": { "type": "integer" },
+        "notificationEnabled": { "type": "boolean" },
+        "notificationHour": { "type": "integer" },
+        "notificationMinute": { "type": "integer" },
+        "eveningReminderEnabled": { "type": "boolean" },
+        "customLevelNames": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "inviteCode", "xp", "level"]
+    },
+    "CardProgress": {
+      "title": "CardProgress",
+      "description": "Progress, drafts, checklists, and AI submission review status for a Design Deck card",
+      "type": "object",
+      "properties": {
+        "cardId": { "type": "string" },
+        "deckId": { "type": "integer" },
+        "cardNumber": { "type": "integer" },
+        "checklistDone": { "type": "array", "items": { "type": "integer" } },
+        "draftNotes": { "type": "string" },
+        "competitionBrief": { "type": "string" },
+        "selectedSeason": { "type": "integer" },
+        "status": { "type": "string", "enum": ["LOCKED", "AVAILABLE", "IN_PROGRESS", "NEEDS_IMPROVEMENT", "UNABLE_TO_ASSESS", "APPROVED"] },
+        "reviewFeedback": { "type": "string" },
+        "missingItems": { "type": "array", "items": { "type": "string" } },
+        "submissionLabel": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["cardId", "deckId", "cardNumber", "status"]
+    },
+    "CompositionLog": {
+      "title": "CompositionLog",
+      "description": "Daily 15-minute creative warm-up submission and flower bloom record",
+      "type": "object",
+      "properties": {
+        "dateKey": { "type": "string" },
+        "artistName": { "type": "string" },
+        "studyTitle": { "type": "string" },
+        "durationSeconds": { "type": "integer" },
+        "notes": { "type": "string" },
+        "status": { "type": "string", "enum": ["BLOOMED", "RESTED_OPENED"] },
+        "sourceMode": { "type": "string", "enum": ["SKETCH", "UPLOAD"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["dateKey", "artistName", "status"]
+    },
+    "StudioProgress": {
+      "title": "StudioProgress",
+      "description": "Master Studio deliverable progress",
+      "type": "object",
+      "properties": {
+        "studioId": { "type": "integer" },
+        "deliverablesDone": { "type": "array", "items": { "type": "integer" } },
+        "notes": { "type": "string" },
+        "status": { "type": "string", "enum": ["LOCKED", "AVAILABLE", "IN_PROGRESS", "COMPLETED"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["studioId", "status"]
+    },
+    "ExpeditionProgress": {
+      "title": "ExpeditionProgress",
+      "description": "Weekly Design Expedition progress",
+      "type": "object",
+      "properties": {
+        "expeditionId": { "type": "integer" },
+        "selectedBriefIndex": { "type": "integer" },
+        "notes": { "type": "string" },
+        "status": { "type": "string", "enum": ["LOCKED", "AVAILABLE", "IN_PROGRESS", "COMPLETED"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["expeditionId", "status"]
+    },
+    "BookEntry": {
+      "title": "BookEntry",
+      "description": "Personal Reading Library item and challenge linkage",
+      "type": "object",
+      "properties": {
+        "bookId": { "type": "string" },
+        "title": { "type": "string" },
+        "author": { "type": "string" },
+        "progressPercent": { "type": "integer" },
+        "completed": { "type": "boolean" },
+        "notes": { "type": "string" },
+        "linkedTargetId": { "type": "string" },
+        "linkedTargetLabel": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["bookId", "title", "author"]
+    },
+    "SavedInfluence": {
+      "title": "SavedInfluence",
+      "description": "Bookmarked architectural or creative influence with personal reflection",
+      "type": "object",
+      "properties": {
+        "influenceId": { "type": "string" },
+        "name": { "type": "string" },
+        "notes": { "type": "string" },
+        "savedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["influenceId", "name"]
+    },
+    "FriendLink": {
+      "title": "FriendLink",
+      "description": "Confirmed private friend connection",
+      "type": "object",
+      "properties": {
+        "friendUid": { "type": "string" },
+        "displayName": { "type": "string" },
+        "isAccountabilityPartner": { "type": "boolean" },
+        "connectedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["friendUid", "displayName"]
+    },
+    "InviteLookup": {
+      "title": "InviteLookup",
+      "description": "Exact invite code lookup for QR/code-only private friend requests (no listing allowed)",
+      "type": "object",
+      "properties": {
+        "inviteCode": { "type": "string" },
+        "ownerUid": { "type": "string" },
+        "displayName": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["inviteCode", "ownerUid", "displayName"]
+    },
+    "FriendRequest": {
+      "title": "FriendRequest",
+      "description": "Two-party confirmation request initiated by QR or invite code",
+      "type": "object",
+      "properties": {
+        "requestId": { "type": "string" },
+        "fromUid": { "type": "string" },
+        "fromName": { "type": "string" },
+        "toUid": { "type": "string" },
+        "toName": { "type": "string" },
+        "memberUids": { "type": "array", "items": { "type": "string" } },
+        "status": { "type": "string", "enum": ["PENDING", "ACCEPTED", "DECLINED", "REMOVED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["requestId", "fromUid", "toUid", "memberUids", "status"]
+    },
+    "SharedSummary": {
+      "title": "SharedSummary",
+      "description": "Privacy-safe progress metrics visible only to confirmed private friends",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "displayName": { "type": "string" },
+        "xp": { "type": "integer" },
+        "level": { "type": "integer" },
+        "currentStreak": { "type": "integer" },
+        "bloomedFlowers": { "type": "integer" },
+        "completedCards": { "type": "integer" },
+        "completedStudios": { "type": "integer" },
+        "completedExpeditions": { "type": "integer" },
+        "friendUids": { "type": "array", "items": { "type": "string" } },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "xp", "level", "friendUids"]
+    },
+    "PartnerNudge": {
+      "title": "PartnerNudge",
+      "description": "Warm encouragement check-in between confirmed friends/partners",
+      "type": "object",
+      "properties": {
+        "nudgeId": { "type": "string" },
+        "fromUid": { "type": "string" },
+        "fromName": { "type": "string" },
+        "toUid": { "type": "string" },
+        "memberUids": { "type": "array", "items": { "type": "string" } },
+        "message": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["nudgeId", "fromUid", "toUid", "memberUids", "message"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": { "schema": "UserProfile", "description": "User architectural profile and preferences" },
+    "/users/{userId}/cardProgress/{cardId}": { "schema": "CardProgress", "description": "Card drafts and AI review statuses" },
+    "/users/{userId}/compositionLogs/{dateKey}": { "schema": "CompositionLog", "description": "Daily 15-min composition logs" },
+    "/users/{userId}/studioProgress/{studioId}": { "schema": "StudioProgress", "description": "Master studio progress" },
+    "/users/{userId}/expeditionProgress/{expeditionId}": { "schema": "ExpeditionProgress", "description": "Design expedition milestones" },
+    "/users/{userId}/books/{bookId}": { "schema": "BookEntry", "description": "Personal reading library" },
+    "/users/{userId}/savedInfluences/{influenceId}": { "schema": "SavedInfluence", "description": "Saved creative influences" },
+    "/users/{userId}/friends/{friendUid}": { "schema": "FriendLink", "description": "Confirmed private friend links" },
+    "/inviteDirectory/{inviteCode}": { "schema": "InviteLookup", "description": "Exact-code invite lookup" },
+    "/friendRequests/{requestId}": { "schema": "FriendRequest", "description": "Two-party QR/invite friend requests" },
+    "/sharedSummaries/{userId}": { "schema": "SharedSummary", "description": "Friend-visible progression summary" },
+    "/partnerNudges/{nudgeId}": { "schema": "PartnerNudge", "description": "Accountability partner check-in messages" }
+  }
+}

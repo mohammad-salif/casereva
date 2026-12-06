@@ -1,0 +1,16 @@
+<resources>
+    <string name="app_name">CASAREVA</string>
+    <string name="nav_design_decks">Territories</string>
+    <string name="nav_composition">Composition</string>
+    <string name="nav_influences">Ecosystem &amp; Books</string>
+    <string name="nav_friends">Studio Circle</string>
+    <string name="nav_profile">Profile</string>
+    <string name="action_sign_in_google">Continue with Google</string>
+    <string name="action_sign_out">Sign out</string>
+    <string name="action_submit_review">Submit for AI Review</string>
+    <string name="action_save_draft">Save Draft</string>
+    <string name="action_submit_composition">Submit Composition</string>
+    <string name="error_no_image_selected">Attach a sketch, drawing, photo, or PDF before requesting AI review.</string>
+    <string name="notification_channel_name">Daily Composition Studio</string>
+    <string name="notification_channel_desc">Gentle daily invitations for your 15-minute Composition practice.</string>
+</resources>
